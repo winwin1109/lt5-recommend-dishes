@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>食神廚房：五感魔法書 (解釋與例句修復版)</title>
+    <style>
+        /* --- 核心風格設定 --- */
+        :root {
+            --bg-dark: #120c24;
+            --accent-blue: #00d2ff;
+            --accent-purple: #ae38ff;
+            --accent-gold: #ffd700;
+            --accent-green: #00ff88;
+            --accent-red: #ff4d4d;
+            --card-bg: rgba(30, 20, 50, 0.95);
+            --modal-bg: #1a1525;
+            --warning-yellow: #fff3cd; /* 定義卡背景色 */
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", "Heiti TC", sans-serif;
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at 20% 30%, #2a1a4a, transparent 50%),
+                              radial-gradient(circle at 80% 70%, #1a2a4a, transparent 50%);
+            color: #e0e0e0;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(174, 56, 255, 0.3);
+            border: 2px solid #3a3a5a;
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, var(--accent-blue), var(--accent-purple), var(--accent-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(174, 56, 255, 0.5);
+        }
+
+        p.subtitle { text-align: center; color: #aaa; font-style: italic; margin-bottom: 30px; }
+
+        .section-title {
+            color: var(--accent-blue);
+            border-bottom: 2px solid rgba(0, 210, 255, 0.3);
+            padding-bottom: 10px;
+            margin-top: 30px;
+            text-shadow: 0 0 10px var(--accent-blue);
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        /* 魔法卡片按鈕 */
+        .magic-card-btn {
+            background: var(--card-bg);
+            border: 2px solid #4a4a6a;
+            color: #fff;
+            padding: 15px 5px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .magic-card-btn:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.3); background: #3a3a5a; border-color: #aaa;}
+        .magic-card-btn.active { border-color: var(--accent-gold); box-shadow: 0 0 15px var(--accent-gold); background: rgba(50, 40, 70, 0.9); }
+
+        /* 分類光暈 */
+        .poultry-glow { border-bottom: 4px solid #ffaa00; }
+        .meat-glow { border-bottom: 4px solid #ff4444; }
+        .seafood-glow { border-bottom: 4px solid #0088ff; }
+        .veg-glow { border-bottom: 4px solid #00ff88; }
+        .staple-glow { border-bottom: 4px solid #ae38ff; }
+        .dessert-glow { border-bottom: 4px solid #ff66aa; }
+
+        .icon-emoji { font-size: 2.2em; margin-bottom: 8px; }
+        .dish-card { font-size: 1.1em; font-weight: bold; margin-bottom: 5px;}
+        .cuisine-badge { font-size: 0.8em; background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 10px; color: var(--accent-gold); }
+
+        /* 指南書區域 */
+        .spellbook-guide {
+            display: none;
+            background: rgba(20, 10, 30, 0.95);
+            border: 3px double var(--accent-purple);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+            position: relative;
+            box-shadow: 0 0 30px rgba(174, 56, 255, 0.2);
+            animation: unfold 0.5s ease-out;
+        }
+
+        @keyframes unfold { from { opacity: 0; transform: scaleY(0.9); } to { opacity: 1; transform: scaleY(1); } }
+
+        .guide-section {
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid var(--accent-blue);
+        }
+
+        .guide-section h4 { margin: 0 0 10px 0; color: var(--accent-blue); letter-spacing: 1px;}
+        .guide-section p { color: #ddd; font-size: 1.05em; line-height: 1.6; }
+        
+        .structure-list { list-style: none; padding: 0; }
+        .structure-list li { margin-bottom: 12px; border-bottom: 1px dashed #444; padding-bottom: 8px;}
+        .step-label { color: var(--accent-gold); font-weight: bold; margin-right: 10px; }
+
+        /* --- 詞彙庫按鈕與模態框 --- */
+        .vocab-btn {
+            background: linear-gradient(45deg, #FF512F, #DD2476);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(221, 36, 118, 0.4);
+            transition: transform 0.2s;
+            margin: 20px auto;
+            display: block;
+            width: fit-content;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--modal-bg);
+            width: 90%;
+            max-width: 900px;
+            max-height: 85vh;
+            border-radius: 15px;
+            border: 2px solid var(--accent-gold);
+            padding: 30px;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.2);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 2em;
+            color: #aaa;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        /* 詞彙標籤樣式 */
+        .vocab-category { margin-bottom: 30px; }
+        .vocab-title { 
+            color: var(--accent-gold); 
+            border-bottom: 1px solid #444; 
+            padding-bottom: 5px; 
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2em;
+        }
+        
+        .vocab-tags { display: flex; flex-wrap: wrap; gap: 10px; }
+        .tag {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 1em;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.2s;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #ccc;
+        }
+        .tag:hover { 
+            background: var(--accent-blue); 
+            color: #000; 
+            border-color: var(--accent-blue); 
+            transform: scale(1.05); 
+        }
+        .tag::after {
+            content: '🔊';
+            font-size: 0.8em;
+            opacity: 0.5;
+        }
+        .tag:active { background: var(--accent-gold); }
+
+        /* 定義卡片樣式 (新功能) */
+        #definition-card {
+            background: var(--warning-yellow);
+            color: #000;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            text-align: left;
+            font-size: 1em;
+            box-shadow: 0 5px 15px rgba(255, 204, 0, 0.3);
+            display: none;
+            animation: slideDown 0.3s ease-out;
+            border-left: 5px solid #d4a017;
+        }
+        #def-word { font-weight: bold; font-size: 1.3em; margin-bottom: 8px; display: block; color: #222; }
+        #def-text { display: block; margin-bottom: 8px; line-height: 1.4; }
+        #def-example { 
+            display: block; 
+            font-style: italic; 
+            color: #444; 
+            background: rgba(255,255,255,0.5); 
+            padding: 8px; 
+            border-radius: 5px; 
+            font-size: 0.95em;
+        }
+        .def-label { font-weight: bold; color: #555; font-size: 0.9em; margin-right: 5px; }
+
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .audio-hint {
+            text-align: center;
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--accent-green);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            border: 1px dashed var(--accent-green);
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <h1>🔮 食神廚房：五感魔法書</h1>
+    <p class="subtitle">觀察、聯想、推薦！點擊詞彙學習專業表達。</p>
+
+    <h3 class="section-title">Step 1: 選擇食材元素</h3>
+    <div class="grid-container" style="grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));">
+        <button class="magic-card-btn poultry-glow" onclick="selectIngredient('poultry')">
+            <span class="icon-emoji">🐔</span>禽肉類
+        </button>
+        <button class="magic-card-btn meat-glow" onclick="selectIngredient('meat')">
+            <span class="icon-emoji">🍖</span>畜肉類
+        </button>
+        <button class="magic-card-btn seafood-glow" onclick="selectIngredient('seafood')">
+            <span class="icon-emoji">🦐</span>海鮮類
+        </button>
+        <button class="magic-card-btn veg-glow" onclick="selectIngredient('veg')">
+            <span class="icon-emoji">🥦</span>蔬果類
+        </button>
+        <button class="magic-card-btn staple-glow" onclick="selectIngredient('staple')">
+            <span class="icon-emoji">🍜</span>主食/麵點
+        </button>
+        <button class="magic-card-btn dessert-glow" onclick="selectIngredient('dessert')">
+            <span class="icon-emoji">🍧</span>甜品類
+        </button>
+    </div>
+
+    <div id="step2-container" style="display:none;">
+        <h3 class="section-title">Step 2: 選擇菜式卡牌</h3>
+        <div class="grid-container" id="dish-list">
+            </div>
+    </div>
+
+    <div id="spellbook" class="spellbook-guide">
+        <h2 id="selected-dish-name" style="text-align: center; color: var(--accent-gold);">📜 推薦思考指南</h2>
+        
+        <button class="vocab-btn" onclick="openModal()">📖 打開魔法詞彙庫 (含解釋/例句)</button>
+
+        <p style="text-align: center; color: #aaa; margin-bottom: 20px;">請思考以下問題，點擊上方按鈕尋找詞彙靈感：</p>
+
+        <div class="guide-section">
+            <h4>👁️ 視覺觀察 (Visual)</h4>
+            <p id="q-visual">...</p>
+        </div>
+        
+        <div class="guide-section" style="border-left-color: var(--accent-red);">
+            <h4 style="color: var(--accent-red);">🔥 烹飪技藝 (Technique)</h4>
+            <p id="q-technique">...</p>
+        </div>
+
+        <div class="guide-section">
+            <h4>👃👅 嗅覺與味覺 (Smell & Taste)</h4>
+            <p id="q-taste">...</p>
+        </div>
+
+        <div class="guide-section">
+            <h4>👄 口感體驗 (Texture)</h4>
+            <p id="q-texture">...</p>
+        </div>
+
+        <div class="guide-section" style="border-left-color: var(--accent-gold);">
+            <h4>✨ 推薦三部曲 (Structure)</h4>
+            <ul class="structure-list">
+                <li><span class="step-label">第一步 (名稱)</span>準確說出這道菜的完整名稱與所屬菜系。</li>
+                <li><span class="step-label">第二步 (細節)</span>選擇上方 1-2 個最吸引人的特點（五感或技藝）來加以描述。</li>
+                <li><span class="step-label">第三步 (誘因)</span><span id="q-meaning" style="color: #fff;">...</span></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div id="vocabModal" class="modal-overlay">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal()">&times;</button>
+        <h2 style="text-align: center; color: var(--accent-gold); margin-top:0;">📖 魔法詞彙庫</h2>
+        <div class="audio-hint">🔊 點擊詞彙，聆聽讀音並查看解釋與例句</div>
+        
+        <div id="definition-card">
+            <span id="def-word">詞彙</span>
+            <span id="def-text"><span class="def-label">[解釋]</span>解釋內容...</span>
+            <span id="def-example"><span class="def-label">[例句]</span>例句內容...</span>
+        </div>
+
+        <div class="vocab-category">
+            <div class="vocab-title">👁️ 視覺：顏色與光澤</div>
+            <div class="vocab-tags" id="vocab-visual">
+                </div>
+        </div>
+
+        <div class="vocab-category">
+            <div class="vocab-title">🔥 技藝：做法與火候</div>
+            <div class="vocab-tags" id="vocab-tech"></div>
+        </div>
+
+        <div class="vocab-category">
+            <div class="vocab-title">👃👅 味道：香氣與滋味</div>
+            <div class="vocab-tags" id="vocab-taste"></div>
+        </div>
+
+        <div class="vocab-category">
+            <div class="vocab-title">👄 口感：質感與層次</div>
+            <div class="vocab-tags" id="vocab-texture"></div>
+        </div>
+
+        <div class="vocab-category">
+            <div class="vocab-title">✨ 誘因：寓意與價值</div>
+            <div class="vocab-tags" id="vocab-meaning"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- 語音引擎 ---
+    let voices = [];
+    
+    function initVoiceList() {
+        if ('speechSynthesis' in window) {
+            voices = window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => {
+                voices = window.speechSynthesis.getVoices();
+            };
+        }
+    }
+    
+    initVoiceList();
+
+    // --- 核心播放功能 ---
+    function speak(text) {
+        if (!('speechSynthesis' in window)) {
+            alert("您的瀏覽器不支持語音播放功能。");
+            return;
+        }
+
+        window.speechSynthesis.cancel(); 
+
+        const cleanText = text
+            .replace(/<[^>]*>/g, '')
+            .replace(/\(.*\)/g, '')
+            .replace(/\//g, '或者') 
+            .trim();
+        
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        utterance.lang = 'zh-CN'; 
+        utterance.rate = 0.8; 
+
+        if(voices.length === 0) {
+            voices = window.speechSynthesis.getVoices();
+        }
+
+        // 優先尋找普通話 (zh-CN 或 zh-TW)
+        const zhVoice = voices.find(v => v.lang.includes('zh-CN') || v.lang.includes('zh-TW'));
+        if (zhVoice) {
+            utterance.voice = zhVoice;
+        }
+
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // --- 更新資料庫：詞彙、解釋與例句 (LT5 餐飲推薦專用) ---
+    const vocabulary = {
+        visual: [
+            {w: "金黃色", d: "色澤像黃金一樣光亮，通常指炸或烤得完美的食物。", e: "這道脆皮炸子雞色澤金黃色，非常誘人。"},
+            {w: "棗紅色", d: "像紅棗一樣的深紅色，常見於烤鴨或紅燒菜式。", e: "您看這烤鴨皮呈棗紅色，光澤感極佳。"},
+            {w: "醬紅色", d: "深沉紅潤的醬汁顏色，多見於滷味或紅燒肉。", e: "外婆紅燒肉燉煮到呈現醬紅色，十分入味。"},
+            {w: "雪白", d: "像雪一樣潔白，常用於形容魚肉、蝦球或麵點。", e: "這道炒帶子色澤雪白，配上翠綠蔬菜很美觀。"},
+            {w: "翠綠", d: "像翡翠一樣鮮豔的綠色，形容蔬菜新鮮。", e: "我們選用當季芥蘭，炒出來顏色翠綠。"},
+            {w: "五彩繽紛", d: "顏色繁多且鮮豔，形容菜色豐富好看。", e: "這道五彩炒飯粒粒分明，五彩繽紛。"},
+            {w: "黑亮", d: "黑色且有光澤，常用於形容海參或高級醬料。", e: "蔥燒海參色澤黑亮，醬汁濃郁。"},
+            {w: "琥珀色", d: "清澈透明的黃褐色，常用於形容燉湯或燒鵝皮。", e: "這燉湯清澈透亮，呈現漂亮的琥珀色。"},
+            {w: "油亮", d: "表面有油脂光澤，看起來滋潤。", e: "叉燒表面刷了蜜糖，看起來油亮油亮。"},
+            {w: "晶瑩剔透", d: "光亮透明，像水晶一樣，形容蝦餃或涼粉。", e: "蝦餃皮薄餡大，晶瑩剔透，能看到裡面的蝦仁。"},
+            {w: "飽滿", d: "形狀豐滿圓潤，形容餃子或果實。", e: "這手工水餃顆顆飽滿，餡料十足。"},
+            {w: "層次分明", d: "顏色或結構一層一層很清楚。", e: "這道點心層次分明，做工非常精細。"},
+            {w: "紅白相間", d: "紅色和白色交錯，形容肉類紋理或配菜。", e: "麻婆豆腐紅白相間，色澤紅亮誘人。"},
+            {w: "形如元寶", d: "形狀像古代的金元寶，寓意招財。", e: "這道餃子形如元寶，象徵招財進寶。"},
+            {w: "粒粒分明", d: "米飯或顆粒狀食物互不沾黏。", e: "師傅炒飯功夫了得，米飯粒粒分明。"},
+            {w: "濃稠", d: "湯汁濃厚不稀，膠質豐富。", e: "這碗花膠湯湯汁濃稠，充滿膠原蛋白。"},
+            {w: "清澈", d: "水質透明乾淨，無雜質。", e: "開水白菜的湯頭清澈見底，味道卻很鮮美。"},
+            {w: "紅潤", d: "紅色且有光澤，看起來健康美味。", e: "燒肉皮色紅潤，讓人食指大動。"},
+            {w: "鮮豔", d: "色彩明亮好看。", e: "這道菜配色鮮豔，擺盤非常精緻。"},
+            {w: "淡雅", d: "顏色素淨典雅，不花俏。", e: "這道淮揚菜色澤淡雅，口味清淡。"},
+            {w: "立體", d: "擺盤有高低層次，不扁平。", e: "松鼠魚造型立體，像一隻昂首的松鼠。"},
+            {w: "色澤誘人", d: "顏色非常吸引人，讓人想吃。", e: "這盤咕嚕肉色澤誘人，酸甜開胃。"},
+            {w: "光澤感強", d: "表面反光度高，看起來新鮮。", e: "新鮮的蝦球炒出來光澤感強。"},
+            {w: "紅油亮麗", d: "川菜中紅油色澤鮮亮。", e: "水煮魚紅油亮麗，麻辣鮮香。"}
+        ],
+        tech: [
+            {w: "猛火爆炒", d: "用極大的火力快速翻炒，鎖住食物原味。", e: "師傅用猛火爆炒，讓牛肉保持鮮嫩多汁。"},
+            {w: "文火慢燉", d: "用微弱的火長時間燉煮，使食材軟爛入味。", e: "這湯是用文火慢燉了四小時，精華都在湯裡。"},
+            {w: "掛爐烤製", d: "將食材掛在爐中，用果木明火烤熟。", e: "我們的烤鴨採用傳統掛爐烤製，帶有果木香。"},
+            {w: "清蒸", d: "不加重料，利用水蒸氣蒸熟，保留鮮味。", e: "這條東星斑非常新鮮，最適合清蒸。"},
+            {w: "乾燒", d: "煮至湯汁收乾，味道濃縮在食材上。", e: "乾燒大蝦醬汁濃郁，非常入味。"},
+            {w: "醬爆", d: "用高溫油爆炒醬料，香氣四溢。", e: "京醬肉絲採用醬爆手法，醬香濃郁。"},
+            {w: "拔絲", d: "糖漿熬煮後包裹食材，拉出細絲。", e: "這道拔絲地瓜金黃酥脆，還能拉出糖絲。"},
+            {w: "煨煮", d: "用微火慢慢煮熟，使湯汁滲入食材。", e: "這道菜經過長時間煨煮，口感軟爛。"},
+            {w: "手工製作", d: "非機器生產，親手製作。", e: "我們堅持手工製作餃子皮，口感特別勁道。"},
+            {w: "刀工精湛", d: "切菜技術高超，厚薄均勻。", e: "這道文思豆腐展現了師傅精湛的刀工。"},
+            {w: "鑊氣十足", d: "大火快炒產生的獨特焦香味。", e: "這盤乾炒牛河鑊氣十足，香氣撲鼻。"},
+            {w: "隔水燉", d: "利用水蒸氣間接加熱，保持湯色清澈。", e: "燕窩採用隔水燉，營養不流失。"},
+            {w: "反覆淋油", d: "多次將熱油淋在食材上使其熟透。", e: "脆皮雞經過反覆淋油，外皮特別酥脆。"},
+            {w: "冷熱交替", d: "利用溫度變化增加口感彈性。", e: "這道菜經過冷熱交替處理，口感更彈牙。"},
+            {w: "細切粗斬", d: "形容處理不同食材的刀法。", e: "師傅對食材細切粗斬，講究口感層次。"},
+            {w: "精心熬製", d: "花費心思和時間煮製。", e: "這醬汁是師傅精心熬製的秘方。"},
+            {w: "推炒", d: "輕輕推動食材炒製，避免破碎。", e: "炒鮮奶需要用推炒的手法，保持嫩滑。"},
+            {w: "勾芡", d: "加入澱粉水使湯汁變濃稠。", e: "最後薄薄勾芡，讓味道掛在食材上。"},
+            {w: "原汁原味", d: "保留食材原本的味道，不加過多調料。", e: "我們強調原汁原味，吃出食材的鮮美。"},
+            {w: "收汁", d: "大火煮到湯汁變少變濃。", e: "最後大火收汁，讓味道更濃厚。"},
+            {w: "大火蒸透", d: "用大火蒸至完全熟透。", e: "糯米雞要大火蒸透，口感才軟糯。"},
+            {w: "手工擀製", d: "用手擀麵棍製作麵皮。", e: "手工擀製的麵條特別有嚼勁。"}
+        ],
+        taste: [
+            {w: "濃郁", d: "味道濃厚深沉。", e: "這道菜的醬汁味道濃郁，很適合配飯。"},
+            {w: "清香", d: "氣味清新淡雅。", e: "龍井蝦仁帶有淡淡的茶葉清香。"},
+            {w: "鮮甜", d: "食物新鮮且帶有自然的甜味。", e: "這湯頭是用海鮮熬的，非常鮮甜。"},
+            {w: "酸甜可口", d: "酸味和甜味配合得好，很開胃。", e: "糖醋排骨酸甜可口，大人小孩都喜歡。"},
+            {w: "麻辣鮮香", d: "麻、辣、鮮、香四味俱全。", e: "這道水煮魚麻辣鮮香，非常過癮。"},
+            {w: "醬香濃郁", d: "醬料的香味非常濃厚。", e: "這道蔥燒海參醬香濃郁，風味獨特。"},
+            {w: "酒香醇厚", d: "酒的味道濃厚香醇。", e: "花雕醉雞酒香醇厚，回味無窮。"},
+            {w: "蒜香撲鼻", d: "蒜頭的香味迎面而來。", e: "蒜蓉蒸扇貝蒜香撲鼻，非常惹味。"},
+            {w: "陳皮香", d: "陳年橘皮的獨特香氣。", e: "陳皮紅豆沙帶有淡淡的陳皮香，解膩消食。"},
+            {w: "糊辣荔枝味", d: "宮保雞丁特有的酸甜微辣味。", e: "正宗宮保雞丁是糊辣荔枝味，層次豐富。"},
+            {w: "豆香", d: "黃豆或豆製品的香味。", e: "這豆腐充滿濃濃的豆香。"},
+            {w: "果香", d: "水果的香氣。", e: "咕嚕肉加入了菠蘿，帶有清新的果香。"},
+            {w: "甘香", d: "味道甘甜而香醇。", e: "這豉油皇乳鴿皮脆肉嫩，味道甘香。"},
+            {w: "惹味", d: "味道濃烈吸引人。", e: "這道避風塘炒蟹非常惹味，適合佐酒。"},
+            {w: "不油不膩", d: "雖然有油，但吃起來不覺得膩。", e: "這東坡肉肥而不膩，入口即化。"},
+            {w: "回味無窮", d: "吃完後味道留在口中，讓人難忘。", e: "這湯鮮美得讓人回味無窮。"},
+            {w: "陳年花雕", d: "使用陳年花雕酒調味。", e: "我們用了陳年花雕醃製，酒香入骨。"},
+            {w: "椒香", d: "花椒或辣椒的香氣。", e: "藤椒魚充滿了清新的椒香。"},
+            {w: "花香", d: "花朵的香氣。", e: "桂花糕帶有淡雅的桂花香。"},
+            {w: "炭火香", d: "用炭火燒烤特有的煙燻香味。", e: "這叉燒帶有傳統的炭火香。"},
+            {w: "鹹甜適中", d: "鹹味和甜味平衡。", e: "這醬汁鹹甜適中，不會太膩。"}
+        ],
+        texture: [
+            {w: "外脆內嫩", d: "表皮酥脆，裡面肉質軟嫩。", e: "這炸豆腐外脆內嫩，口感極佳。"},
+            {w: "爽口", d: "口感清脆，吃起來很舒服。", e: "涼拌海蜇口感爽口，很開胃。"},
+            {w: "滑嫩", d: "質地光滑細嫩。", e: "這滑蛋蝦仁口感非常滑嫩。"},
+            {w: "入口即化", d: "食物非常軟爛，一吃就化開。", e: "這紅燒肉燉得入口即化。"},
+            {w: "軟糯", d: "柔軟且帶有黏性。", e: "糯米飯蒸得軟糯可口。"},
+            {w: "彈牙", d: "有彈性，咬起來有反彈的感覺。", e: "手打魚蛋非常彈牙爽口。"},
+            {w: "酥脆", d: "咬下去會碎裂，口感鬆化。", e: "這春捲皮炸得非常酥脆。"},
+            {w: "鮮嫩多汁", d: "肉質嫩且含有豐富肉汁。", e: "牛柳粒鮮嫩多汁，火候剛好。"},
+            {w: "煙韌", d: "有嚼勁，耐嚼。", e: "這年糕口感煙韌，很有咬頭。"},
+            {w: "鬆軟", d: "質地疏鬆柔軟。", e: "這叉燒包的外皮非常鬆軟。"},
+            {w: "有嚼勁", d: "耐嚼，口感結實。", e: "這麵條手工製作，特別有嚼勁。"},
+            {w: "細膩", d: "質地細緻，沒有粗糙感。", e: "豆沙餡磨得很細膩。"},
+            {w: "骨肉分離", d: "燉煮得非常爛，骨頭和肉自動分開。", e: "這豬手燉到骨肉分離，充滿膠質。"},
+            {w: "流沙", d: "內餡像沙一樣流動。", e: "流沙包一咬開，餡料就會流出來。"},
+            {w: "沙沙的口感", d: "像細沙一樣的顆粒感。", e: "鹹蛋黃蝦球外層有沙沙的口感。"},
+            {w: "層次豐富", d: "口感多樣，不單一。", e: "這道菜口感層次豐富，既脆又嫩。"},
+            {w: "外沙內彈", d: "外面是沙沙的質感，裡面有彈性。", e: "金沙蝦球外沙內彈，口感獨特。"},
+            {w: "酥脆化渣", d: "極度酥脆，咬下去就碎成渣。", e: "這炸雞皮酥脆化渣，一點都不硬。"},
+            {w: "爽滑", d: "清爽且滑溜。", e: "腸粉口感爽滑，配上醬油很美味。"},
+            {w: "膠質豐富", d: "含有豐富膠原蛋白，口感黏稠。", e: "花膠湯膠質豐富，養顏美容。"},
+            {w: "勁道", d: "麵食有力道，有彈性。", e: "北方麵食講究口感勁道。"},
+            {w: "軟爛不散", d: "煮得很軟但形狀保持完整。", e: "這蘿蔔燜得軟爛不散，非常入味。"},
+            {w: "綿密", d: "質地緻密柔軟，像棉花。", e: "芋泥口感綿密，甜而不膩。"}
+        ],
+        meaning: [
+            {w: "年年有餘", d: "象徵每年都有盈餘財富。", e: "魚代表年年有餘，是團年飯必備。"},
+            {w: "步步高陞", d: "象徵職位或學業不斷向上。", e: "吃年糕寓意步步高陞，事業順利。"},
+            {w: "招財進寶", d: "招來財富和寶物。", e: "這道菜形似元寶，寓意招財進寶。"},
+            {w: "紅紅火火", d: "象徵生活旺盛熱鬧。", e: "這道辣子雞色澤紅亮，寓意日子紅紅火火。"},
+            {w: "團團圓圓", d: "象徵家庭團聚完整。", e: "湯圓代表團團圓圓，一家和樂。"},
+            {w: "花開富貴", d: "象徵生活富裕美好。", e: "這道西蘭花擺盤像花開富貴。"},
+            {w: "金玉滿堂", d: "象徵財富極多。", e: "玉米炒蝦仁金黃白嫩，寓意金玉滿堂。"},
+            {w: "笑口常開", d: "象徵開心快樂。", e: "開口棗寓意笑口常開，快樂常在。"},
+            {w: "滋補養生", d: "有益身體健康，補充營養。", e: "這道藥膳湯滋補養生，適合秋冬食用。"},
+            {w: "美容養顏", d: "有助於皮膚美麗。", e: "燕窩具有美容養顏的功效。"},
+            {w: "祛濕解毒", d: "幫助排除體內濕氣毒素。", e: "這款涼茶可以祛濕解毒。"},
+            {w: "老少咸宜", d: "老人小孩都適合吃。", e: "這道蒸蛋口味清淡，老少咸宜。"},
+            {w: "經典招牌", d: "餐廳最著名、最具代表性的菜。", e: "北京烤鴨是我們的經典招牌菜。"},
+            {w: "傳統風味", d: "保留古老正宗的味道。", e: "這道菜保留了家鄉的傳統風味。"},
+            {w: "宴客首選", d: "請客吃飯最好的選擇。", e: "這道大菜體面大方，是宴客首選。"},
+            {w: "季節限定", d: "只有在特定季節才供應。", e: "大閘蟹是秋季的季節限定美食。"},
+            {w: "尊貴體面", d: "讓人感覺高貴有面子。", e: "鮑魚宴請客非常尊貴體面。"},
+            {w: "家的味道", d: "讓人想起家常菜的溫暖。", e: "這番茄炒蛋有媽媽做的家的味道。"},
+            {w: "互動感", d: "用餐過程中有參與感。", e: "片皮鴨需要自己包，增加了用餐的互動感。"},
+            {w: "增加樂趣", d: "讓吃飯變得有趣。", e: "這道菜吃法特別，能增加用餐樂趣。"},
+            {w: "長長久久", d: "象徵關係長久。", e: "韭菜寓意長長久久，友誼永固。"},
+            {w: "祝壽", d: "慶祝生日長壽。", e: "壽桃包是專門用來祝壽的。"},
+            {w: "金幣", d: "圓形金黃色，象徵錢財。", e: "香菇像金幣一樣，寓意財源滾滾。"},
+            {w: "元寶", d: "古代貨幣，象徵財富。", e: "餃子形狀像元寶，過年吃最吉利。"},
+            {w: "帶子孫", d: "寓意子孫滿堂。", e: "帶子寓意「帶子孫」，家族興旺。"},
+            {w: "福壽綿長", d: "象徵福氣和壽命都很長。", e: "長壽麵寓意福壽綿長，生日必吃。"}
+        ]
+    };
+
+    // --- 菜式資料庫 (保持不變) ---
+    const dishesDB = {
+        poultry: [
+            { 
+                name: "脆皮燒雞", cuisine: "粵菜", 
+                visual: "請觀察雞皮的顏色和光澤。你覺得可以用哪個詞來形容這種亮度？", 
+                technique: "廚師需要對雞皮進行怎樣的處理（例如淋油/風乾），才能達到這種狀態？",
+                texture: "想像一下咬下雞皮時的聲音，以及雞皮與雞肉在質感上的強烈對比。", 
+                meaning: "這道菜整體的顏色紅潤金黃，象徵著什麼好兆頭？" 
+            },
+            { 
+                name: "宮保雞丁", cuisine: "川菜", 
+                visual: "盤中有紅椒、金黃花生和嫩白雞丁，請形容這色彩組合。", 
+                technique: "為了保持雞肉的水分，廚師使用了哪種火力（大火爆炒）？",
+                taste: "這道菜擁有著名的「糊辣荔枝味」，你能嘗出其中的酸、甜、辣層次嗎？", 
+                meaning: "作為一道享譽國際的中國名菜，它代表了哪種菜系的經典風味？" 
+            },
+            { 
+                name: "花雕醉雞", cuisine: "滬菜", 
+                smell: "這道菜最獨特的醇厚香氣來自於什麼？", 
+                technique: "煮熟後迅速冷卻並浸泡，這對雞皮的口感有什麼幫助？",
+                texture: "作為冷盤，它的皮下通常有一層凍，口感是怎樣的？", 
+                meaning: "這道菜酒香撲鼻，作為「前菜」有什麼作用？" 
+            },
+            { 
+                name: "北京烤鴨", cuisine: "京菜", 
+                visual: "烤鴨表皮的顏色像紅棗一樣，可以用哪個詞形容？", 
+                technique: "傳統「掛爐烤製」使用果木，這為鴨子增添了什麼風味？",
+                texture: "師傅片下的鴨皮，放進嘴裡咬下去是韌的還是化開的？", 
+                meaning: "這道菜被稱為「中華第一吃」，在宴請貴賓時代表了什麼？" 
+            }
+        ],
+        meat: [
+            { 
+                name: "蜜汁叉燒", cuisine: "粵菜", 
+                visual: "叉燒表面掛著麥芽糖，光澤感如何？", 
+                technique: "烤製時反覆塗抹蜜糖，這對於形成外層的微焦口感有什麼作用？",
+                taste: "這道菜的味道特徵是什麼？帶有炭火香嗎？", 
+                meaning: "這是廣東燒味的靈魂代表，能給食客帶來什麼樣的味覺滿足？" 
+            },
+            { 
+                name: "外婆紅燒肉", cuisine: "滬菜", 
+                visual: "濃郁的醬汁將肉染成了什麼顏色？", 
+                technique: "長時間的「文火慢燜」，如何改變肥肉的油膩感？",
+                texture: "看起來肥厚，但入口時的感覺是怎樣的？", 
+                meaning: "這道菜的名字充滿了親情，象徵著什麼樣的味道？" 
+            },
+            { 
+                name: "京醬肉絲", cuisine: "京菜", 
+                visual: "深色的肉絲與底部的綠蔥形成對比，視覺效果如何？", 
+                technique: "「醬爆」技法如何激發甜麵醬的香氣？", 
+                meaning: "這道菜需要食客親自動手包著吃，這種體驗有什麼特點？" 
+            },
+             { 
+                name: "土豆燉牛腩", cuisine: "粵菜", 
+                texture: "牛腩經過長時間燉煮後，應該呈現什麼口感？", 
+                taste: "肉香與馬鈴薯的澱粉融合，給人一種什麼感覺？", 
+                meaning: "這道菜給人帶來強烈的飽足感，適合什麼季節？" 
+            }
+        ],
+        seafood: [
+            { 
+                name: "清蒸東星斑", cuisine: "粵菜", 
+                visual: "這條魚的魚皮顏色非常喜慶，可以用什麼詞形容？", 
+                technique: "為什麼選擇「清蒸」？這體現了對食材新鮮度的什麼自信？", 
+                meaning: "在宴席的最後上一道魚，象徵著什麼吉祥話？" 
+            },
+            { 
+                name: "黃金鹹蛋蝦球", cuisine: "粵菜", 
+                visual: "包裹在蝦球外層的物質顏色像什麼？", 
+                texture: "外層鹹蛋黃的「沙沙」感與內層蝦肉形成了怎樣的對比？", 
+                meaning: "金黃圓潤的外形，讓人聯想到什麼財富象徵？" 
+            },
+            { 
+                name: "松鼠鱖魚", cuisine: "蘇/滬菜", 
+                visual: "經過精湛刀工和油炸，魚的形狀像什麼動物？", 
+                technique: "這道菜考驗廚師的哪兩種技藝？", 
+                meaning: "這道菜造型生動活潑，且有「魚」，寓意著什麼？" 
+            },
+            { 
+                name: "麻辣水煮魚", cuisine: "川菜", 
+                visual: "滿盆的紅油和辣椒，視覺上給人什麼衝擊？", 
+                technique: "最後淋上熱油的步驟（熗油），目的是激發什麼？", 
+                meaning: "這道菜熱情奔放的色彩，寓意生活過得怎麼樣？" 
+            }
+        ],
+        veg: [
+            { 
+                name: "油燜春筍", cuisine: "滬菜", 
+                visual: "筍原本是淡黃的，燜製後變成了什麼顏色？", 
+                texture: "咬開春筍時，口感是軟爛的還是保持了脆度？", 
+                meaning: "竹筍是一節一節生長的，這象徵了什麼？" 
+            },
+            { 
+                name: "麻婆豆腐", cuisine: "川菜", 
+                visual: "紅白相間的豆腐與紅油，上面撒了什麼粉末？", 
+                technique: "豆腐易碎，廚師需要怎樣的技巧保持其完整？", 
+                meaning: "這道菜是川菜的靈魂代表，能起到什麼作用？" 
+            },
+            { 
+                name: "碧綠炒帶子", cuisine: "粵菜", 
+                visual: "雪白帶子配上翠綠蔬菜，顏色對比給人什麼感覺？", 
+                texture: "新鮮帶子肉厚，吃起來的質感如何？", 
+                meaning: "「帶子」這個名稱，隱含了什麼家族寓意？" 
+            }
+        ],
+        staple: [
+             { 
+                name: "手工水餃", cuisine: "京菜/麵食", 
+                visual: "觀察水餃的形狀，它像古代的哪種貨幣？", 
+                technique: "手工擀製的餃子皮比機器的更有什麼特點？", 
+                meaning: "因為形狀像元寶，過年吃餃子寓意著什麼？" 
+            },
+            { 
+                name: "長壽麵", cuisine: "京/滬菜", 
+                visual: "這碗麵的麵條是一整根不斷的嗎？這代表了什麼？", 
+                meaning: "這道菜通常在什麼特定的慶祝場合必點？" 
+            }
+        ],
+        dessert: [
+            { 
+                name: "楊枝甘露", cuisine: "粵式糖水", 
+                visual: "黃色芒果、橙色柚子、白色西米，色彩如何？", 
+                taste: "甜、酸、香三種味道是如何平衡的？", 
+                meaning: "在大餐之後，這道冰涼甜品有什麼作用？" 
+            },
+            { 
+                name: "南北杏木瓜燉雪耳", cuisine: "粵式糖水", 
+                visual: "雪耳燉煮後呈現什麼樣的質地？", 
+                technique: "「隔水燉」對於保持食材營養有什麼好處？", 
+                meaning: "這道甜品具有什麼樣的養生價值？" 
+            },
+            { 
+                name: "酒釀桂花丸子", cuisine: "滬式甜品", 
+                visual: "潔白丸子點綴黃色桂花，視覺效果如何？", 
+                smell: "能聞到哪兩種香氣的混合？", 
+                meaning: "丸子圓圓的形狀，象徵了什麼？" 
+            },
+            { 
+                name: "豆沙鍋餅", cuisine: "滬式點心", 
+                visual: "金黃酥脆的餅皮，切面可見紅豆沙，給人什麼感覺？", 
+                texture: "咬下去時，表皮和內餡的質感對比？", 
+                meaning: "作為一道熱食甜點，它給人帶來什麼樣的滿足感？" 
+            }
+        ]
+    };
+
+    let currentDish = null;
+
+    // --- 核心邏輯 (保持不變) ---
+    function selectIngredient(type) {
+        document.querySelectorAll('.magic-card-btn[onclick^="selectIngredient"]').forEach(btn => btn.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+        
+        const dishListDiv = document.getElementById('dish-list');
+        dishListDiv.innerHTML = '';
+        document.getElementById('step2-container').style.display = 'block';
+        document.getElementById('spellbook').style.display = 'none';
+        
+        setTimeout(() => {
+            document.getElementById('step2-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+
+        dishesDB[type].forEach(dish => {
+            const btn = document.createElement('button');
+            btn.className = 'magic-card-btn';
+            
+            // Apply glow
+            if(type === 'poultry') btn.classList.add('poultry-glow');
+            else if(type === 'meat') btn.classList.add('meat-glow');
+            else if(type === 'seafood') btn.classList.add('seafood-glow');
+            else if(type === 'veg') btn.classList.add('veg-glow');
+            else if(type === 'staple') btn.classList.add('staple-glow');
+            else btn.classList.add('dessert-glow');
+            
+            btn.innerHTML = `<div class="dish-card">${dish.name}</div><div class="cuisine-badge">✨ ${dish.cuisine}</div>`;
+            btn.onclick = function() { showSpellbook(dish, this); };
+            dishListDiv.appendChild(btn);
+        });
+    }
+
+    function showSpellbook(dish, btnElement) {
+        currentDish = dish;
+        
+        document.querySelectorAll('.magic-card-btn').forEach(btn => btn.classList.remove('active'));
+        if(btnElement) btnElement.classList.add('active');
+
+        const spellbook = document.getElementById('spellbook');
+        spellbook.style.display = 'block';
+        
+        spellbook.style.animation = 'none';
+        spellbook.offsetHeight; 
+        spellbook.style.animation = null;
+
+        document.getElementById('selected-dish-name').innerHTML = `📜 推薦思考指南：<span style="color:var(--accent-gold);">${dish.name}</span>`;
+        
+        // Populate questions
+        document.getElementById('q-visual').innerText = dish.visual || "引導思考：觀察這道菜的顏色、光澤和形狀，你會用什麼詞來形容？";
+        document.getElementById('q-technique').innerText = dish.technique || "引導思考：這道菜運用了什麼特殊的烹飪手法？";
+        document.getElementById('q-taste').innerText = dish.taste || dish.smell || "引導思考：聞起來有什麼香氣？入口後的主要味道是怎樣的？";
+        document.getElementById('q-texture').innerText = dish.texture || "引導思考：咬下去時，食材的質感給牙齒什麼感覺？";
+        document.getElementById('q-meaning').innerText = dish.meaning || "引導思考：這道菜的名字或食材有什麼吉祥寓意？";
+        
+        setTimeout(() => {
+            spellbook.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+    }
+
+    // --- Modal Logic ---
+    function openModal() {
+        document.getElementById('vocabModal').style.display = 'flex';
+        // Initialize voice engine check
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.getVoices();
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('vocabModal').style.display = 'none';
+        window.speechSynthesis.cancel();
+        // Hide definition when closing
+        document.getElementById('definition-card').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('vocabModal');
+        if (event.target == modal) {
+            closeModal();
+        }
+    }
+
+    // --- 更新：點擊顯示解釋與例句 ---
+    function showDefinition(word, definition, example) {
+        const defCard = document.getElementById('definition-card');
+        const defWord = document.getElementById('def-word');
+        const defText = document.getElementById('def-text');
+        const defExample = document.getElementById('def-example');
+
+        defWord.innerText = word;
+        defText.innerHTML = `<span class="def-label">[解釋]</span>${definition}`;
+        defExample.innerHTML = `<span class="def-label">[例句]</span>${example}`;
+        
+        defCard.style.display = 'block';
+        
+        // 重置動畫
+        defCard.classList.remove('slide-down');
+        void defCard.offsetWidth; // trigger reflow
+        defCard.classList.add('slide-down');
+    }
+
+    function initVocab() {
+        const createTags = (arr, containerId) => {
+            const container = document.getElementById(containerId);
+            arr.forEach(item => {
+                const tag = document.createElement('span');
+                tag.className = 'tag';
+                tag.innerText = item.w;
+                tag.onclick = () => {
+                    speak(item.w);
+                    showDefinition(item.w, item.d, item.e);
+                };
+                container.appendChild(tag);
+            });
+        };
+
+        createTags(vocabulary.visual, 'vocab-visual');
+        createTags(vocabulary.tech, 'vocab-tech');
+        createTags(vocabulary.taste, 'vocab-taste');
+        createTags(vocabulary.texture, 'vocab-texture');
+        createTags(vocabulary.meaning, 'vocab-meaning');
+    }
+
+    // Initialize
+    initVocab();
+</script>
+
+</body>
+</html>
